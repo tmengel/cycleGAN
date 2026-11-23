@@ -11,8 +11,9 @@ jewel/
 ├── configs/
 │   ├── vacuum/         jewel-2.6.0-vac
 │   ├── medium/         jewel-2.6.0-simple, no recoils (+ medium.params.dat)
-│   └── medium_recoil/  same medium, recoils kept + thermal momenta subtracted by JEWEL
-│                       (jewel-2.6.0-simple-subfix, see "Recoils")
+│   ├── medium_recoil/  same medium, recoils kept + thermal momenta subtracted by JEWEL
+│   │                   (jewel-2.6.0-simple-subfix, see "Recoils")
+│   └── medium_recoil_scat/  recoils kept, scattering centres written out, no subtraction
 │       each: config.sh, params.tmpl.dat, tables/ (built by make_tables.sh)
 ├── scripts/
 │   ├── make_tables.sh  build a config's integration tables (once per config, ~30 s)
@@ -167,6 +168,16 @@ are hadronised with it, so the energy the jet loses stays in the event. Everythi
 * `PUTONSHELL 1` keeps each particle's three-momentum and takes the energy from the PDG mass,
   which is what GEANT4 does with a primary anyway. Summed energy is therefore not conserved
   event by event (pT is).
+* **Scheme dependence (checked 2026-11-23, `qa/recoil/subcheck/`).** On the same 100k events the
+  leading-jet yield relative to vacuum is 0.38 with this event-wide subtraction, 0.42 with
+  `RSUB 0.5` and 0.50 with per-jet 4MomSub (no-recoil: 0.43). Leading-jet girth is 0.101 here and
+  0.110 with a jet-wise constituent subtraction (vacuum 0.107, no-recoil 0.096); jet mass does not
+  change. The event-wide scheme takes about 0.9 GeV more out of the leading jet than 4MomSub. The
+  sample is kept as produced: use it for recoil vs no-recoil and for images, not to decide whether
+  quenched jets are broader or narrower than vacuum. `RSUB 0.5` leaves ~6 GeV of thermal pT per
+  event unmatched (written as pions), against 0.4 GeV at 1.0.
+* `configs/medium_recoil_scat` is the same physics with `WRITESCATCEN T`, `WRITEDUMMIES T` and no
+  subtraction, for analysis-level subtraction studies (stock `simple` binary; not for GEANT4).
 * Cost is the same as `medium` (~0.15 s/event). A same-seed `medium` and `medium_recoil` job
   share only their first event's hard scattering and then diverge (checked on job 1), so the two
   samples are independent, not matched pairs.
