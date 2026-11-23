@@ -12,6 +12,8 @@
 /jewel/bin/
 /jewel/pdfsets/
 /jewel/configs/*/tables/
+/jewel/hardproc/build/
+/jewel/subfix/build/
 
 # fun4all: build products (install.sh)
 /fun4all/build/
@@ -23,6 +25,8 @@
 
 # QA outputs and binaries
 /qa/jewel/jetqa
+/qa/recoil/subcheck/subcheck
+/qa/recoil/subcheck/shapecheck
 /qa/v3_plots/data/
 /qa/genesis/*/
 *.root

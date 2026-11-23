@@ -1,0 +1,22 @@
+--- a/subtraction.C
++++ b/subtraction.C
+@@ -150,7 +150,7 @@
+ void collectResult(vector<MyPart> * myparticles, vector<My4Mom> * mythermals, int (*ptrK)[23000], double (*ptrP)[23000], int * pyjetsN, int lstart) {
+ 		  //collect resulting 4-momenta to get subtracted event
+ 	int N(lstart);
+-	for (size_t i=lstart; i < myparticles->size(); ++i) {
++	for (size_t i=0; i < myparticles->size(); ++i) {
+ 		if ((*myparticles)[i].pt > 0.) {
+ 			N++;
+ 			ptrK[0][N-1] = 1;
+@@ -201,8 +201,8 @@
+ void subtract_thmom_(int pyjetsK[5][23000], double pyjetsP[5][23000], int* pyjetsN, double scatcens[5][23000], int* nscatcen, double * Rmax, char *proc) 
+ {
+ 	int lstart(0);
+-	if (strcmp(proc,"PPYJ")) lstart = 1;
+-	if (strcmp(proc,"PPZJ") || strcmp(proc,"PPWJ")) lstart = 2;
++	if (strncmp(proc,"PPYJ",4) == 0) lstart = 1;
++	if (strncmp(proc,"PPZJ",4) == 0 || strncmp(proc,"PPWJ",4) == 0) lstart = 2;
+ 	//cout<<"Lstart = "<<lstart<<endl;
+ 	//cout<<"Will do the subtraction now.\n";
+ 	vector<MyPart> myparticles = readEvent(pyjetsK, pyjetsP, *pyjetsN, lstart);

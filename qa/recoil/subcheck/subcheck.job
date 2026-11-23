@@ -1,0 +1,10 @@
+universe            = vanilla
+executable          = /sphenix/user/tmengel/cycleGAN/qa/recoil/subcheck/run_subcheck.sh
+transfer_executable = False
+arguments           = $(job) 10000 /sphenix/tg/tg01/jets/tmengel/JEWEL_hepmc/subcheck/medium_recoil_scat
+output              = /sphenix/tg/tg01/jets/tmengel/JEWEL_hepmc/subcheck/medium_recoil_scat/condor/out/$(job).out
+error               = /sphenix/tg/tg01/jets/tmengel/JEWEL_hepmc/subcheck/medium_recoil_scat/condor/out/$(job).err
+log                 = /tmp/tmengel_subcheck.log
+request_memory      = 512MB
+notification        = Never
+queue job from seq 1 10 |

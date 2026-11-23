@@ -1,0 +1,10 @@
+universe            = vanilla
+executable          = /sphenix/user/tmengel/cycleGAN/qa/recoil/run_gen.sh
+transfer_executable = False
+arguments           = $(sample) /sphenix/tg/tg01/jets/tmengel/JEWEL_pp200_signal/v3_2026-10-03/qa/recoil/data
+output              = /sphenix/tg/tg01/jets/tmengel/JEWEL_pp200_signal/v3_2026-10-03/qa/recoil/logs/gen_$(sample).out
+error               = /sphenix/tg/tg01/jets/tmengel/JEWEL_pp200_signal/v3_2026-10-03/qa/recoil/logs/gen_$(sample).err
+log                 = /tmp/tmengel_recoil_qa_gen.log
+request_memory      = 256MB
+notification        = Never
+queue sample in (vacuum, medium, medium_recoil)

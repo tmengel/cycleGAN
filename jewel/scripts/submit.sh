@@ -90,7 +90,7 @@ arguments           = $CONFIG_NAME \$(job) $NEVENT $OUTDIR $FILTER
 output              = $OUTDIR/condor/out/\$(job).out
 error               = $OUTDIR/condor/out/\$(job).err
 log                 = /tmp/${USER}_jewel_${TAG}_${CONFIG_NAME}.log
-request_memory      = 2GB
+request_memory      = 512MB
 notification        = Never
 queue job from $OUTDIR/condor/jobs_${FIRST}_${LAST}.list
 EOF

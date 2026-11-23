@@ -1,0 +1,10 @@
+universe            = vanilla
+executable          = /sphenix/user/tmengel/cycleGAN/qa/recoil/run_sim.sh
+transfer_executable = False
+arguments           = $(sample) $(run) $(first) $(last) $(joblist) $(weights) $(out)
+output              = /sphenix/tg/tg01/jets/tmengel/JEWEL_pp200_signal/v3_2026-10-03/qa/recoil/logs/sim_$(sample)_$(first).out
+error               = /sphenix/tg/tg01/jets/tmengel/JEWEL_pp200_signal/v3_2026-10-03/qa/recoil/logs/sim_$(sample)_$(first).err
+log                 = /tmp/tmengel_recoil_qa_sim.log
+request_memory      = 1000MB
+notification        = Never
+queue sample, run, first, last, joblist, weights, out from /sphenix/user/tmengel/cycleGAN/qa/recoil/sim_jobs.list

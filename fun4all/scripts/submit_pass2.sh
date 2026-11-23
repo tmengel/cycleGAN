@@ -63,7 +63,7 @@ arguments           = \$(dst) $OUT
 output              = $OUT/logs/pass2_\$(name).out
 error               = $OUT/logs/pass2_\$(name).err
 log                 = /tmp/${USER}_f4a_pass2_${TAG}_${SAMPLE}.log
-request_memory      = 3000MB
+request_memory      = 1000MB
 PeriodicHold        = (NumJobStarts >= 1 && JobStatus == 1)
 notification        = Never
 queue dst, name from $queue

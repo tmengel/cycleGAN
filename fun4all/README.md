@@ -43,6 +43,20 @@ scripts/submit_pass2.sh medium pthat16
 scripts/submit_pass2.sh --only-missing vacuum pthat16
 ```
 
+`scripts/drive_sample.sh` runs the rest of a sample unattended after pass 1 is submitted (pass 2
+top-ups, resubmission of missing segments, then `feed_production.sh` for the HIJING overlay).
+`medium_recoil` was submitted with 80 events/job (~40 min jobs, 12,500 jobs for ~1M events)
+instead of v3's 10:
+
+```bash
+scripts/submit_pass1.sh medium_recoil pthat16 3000 80 0 $H/medium_recoil/raw/*.hepmc
+nohup scripts/drive_sample.sh medium_recoil pthat16 3000 80 $H/medium_recoil/raw/*.hepmc > drive.log 2>&1 &
+```
+
+Memory requests follow what the jobs were measured to use (2026-11-18): pass 1 5.0-5.4 GB
+resident whatever the number of events -> 6000 MB; pass 2 0.2-0.3 GB -> 1000 MB (was 3000);
+JEWEL 45 MB -> 512 MB (was 2 GB).
+
 Output: `/sphenix/tg/tg01/jets/tmengel/JEWEL_sim/<tag>/<sample>/{G4Hits,trees,images,logs,condor}`
 plus `production.txt` (what was submitted, with which release and seeds). 100k events are
 ~220 GB of DSTs per sample, which is why output goes to tg01. Each job checks its own output
@@ -56,7 +70,7 @@ Pass 1 needs ~5.4 GB no matter how many events a job has (measured 2026-10-02: f
 for a 50-event job (cgroup accounting includes file cache). Only part of the farm offers
 6 GB slots, so pass 1 jobs can sit idle before matching.
 
-Run numbers: one per sample, 100-9999 (convention vacuum 1000, medium 2000). With the segment
+Run numbers: one per sample, 100-9999 (convention vacuum 1000, medium 2000, medium_recoil 3000). With the segment
 they fix the random seeds.
 
 ## Reproducibility

@@ -8,7 +8,9 @@
 #                   (default root /sphenix/tg/tg01/jets/tmengel/JEWEL_sim)
 #   runnumber       100-9999, one per sample (convention: vacuum 1000, medium 2000); with the
 #                   segment it fixes every job's random seeds
-#   events_per_job  10 recommended (~27 s/event GEANT4 + ~3 min startup; ~22 MB DST per job)
+#   events_per_job  ~27 s/event GEANT4 + ~3 min startup, ~2.2 MB of DST per event: 10 gives
+#                   ~8 min jobs (v3), 80 gives ~40 min jobs (medium_recoil). Memory does not
+#                   depend on it (5.0-5.4 GB resident, hence the 6000MB request)
 #   max_events      stop after this many events in total (0 = all events in the files)
 #   hepmc...        HepMC files, used in version-sorted order (e.g. a JEWEL production's raw/*.hepmc)
 #

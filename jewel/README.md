@@ -10,7 +10,9 @@ jewel/
 ├── env.sh              source for a runtime env (pinned: sPHENIX ana.572 + cvmfs LHAPDF 6.5.4)
 ├── configs/
 │   ├── vacuum/         jewel-2.6.0-vac
-│   └── medium/         jewel-2.6.0-simple, no recoils (+ medium.params.dat)
+│   ├── medium/         jewel-2.6.0-simple, no recoils (+ medium.params.dat)
+│   └── medium_recoil/  same medium, recoils kept + thermal momenta subtracted by JEWEL
+│                       (jewel-2.6.0-simple-subfix, see "Recoils")
 │       each: config.sh, params.tmpl.dat, tables/ (built by make_tables.sh)
 ├── scripts/
 │   ├── make_tables.sh  build a config's integration tables (once per config, ~30 s)
@@ -18,6 +20,7 @@ jewel/
 │   ├── submit.sh       submit a production to condor
 │   └── merge_hepmc.sh  concatenate per-job files into one HepMC file
 ├── filter/jetFilter.cc optional anti-kT event filter
+├── subfix/             patch + build of the JEWEL binary used by medium_recoil
 ├── seeds.ledger        every NJOB (seed) range ever submitted
 └── src/ bin/ pdfsets/  build products
 ```
@@ -137,13 +140,43 @@ writes `compare.pdf` plus a summary table. Results for `pthat16` (plots in
   1.1<|y|<2 whose lost energy (no recoils) leaves the event. A 20k-event
   check with ETAMAX 1.1 and new tables gives 59.9 +- 0.5, matching Luis.
 
+## Recoils (`medium_recoil`, added 2026-11-18)
+
+`medium_recoil` is `medium` with `KEEPRECOILS T`: the medium partons that scattered off the jet
+are hadronised with it, so the energy the jet loses stays in the event. Everything else
+(medium, phase space, weighting, PDF, tables) is identical to `medium`.
+
+* **Thermal subtraction is done by JEWEL** (`DOSUBTRACTION T`, `RSUB 1.`, `PUTONSHELL 1`).
+  Every recoil also carries the thermal momentum its scattering centre had before the
+  collision. That is a lot: in 86 test events 57 GeV of pT per event (43 GeV inside |y| < 1.1,
+  where the final state carries 101 GeV before and 59 GeV after subtraction). The usual route
+  (`WRITESCATCEN T`, subtract in the analysis) cannot work here because the events go through
+  GEANT4, so JEWEL's event-wise constituent subtraction (arXiv:2207.14814) is applied before
+  the events are written. The files hold ordinary final-state particles only.
+* **Patched binary.** Stock 2.6.0 `subtraction.C` drops the first two final-state hadrons of
+  every event whenever they survive the subtraction (an offset meant for the boson of the
+  gamma/Z/W+jet processes is always 2 and is applied to the particle list). Found by
+  rerunning the same seed with `WRITESCATCEN T` and subtracting independently.
+  `subfix/subtraction.patch` fixes it and `subfix/build.sh` builds
+  `bin/jewel-2.6.0-simple-subfix`; with it the output matches the independent subtraction in
+  particle count and summed pT for all 86 events compared. The stock `vac`/`simple` binaries
+  are untouched.
+* **Stock behaviour kept:** thermal momentum that finds no particle within RSUB is written as
+  an extra pion (π+/π−/π0 picked with C `rand()`, so reproducible). This is small: 0.4 GeV of
+  pT per event, 0.2 GeV inside |y| < 1.1, against 43 GeV subtracted there.
+* `PUTONSHELL 1` keeps each particle's three-momentum and takes the energy from the PDG mass,
+  which is what GEANT4 does with a primary anyway. Summed energy is therefore not conserved
+  event by event (pT is).
+* Cost is the same as `medium` (~0.15 s/event). A same-seed `medium` and `medium_recoil` job
+  share only their first event's hard scattering and then diverge (checked on job 1), so the two
+  samples are independent, not matched pairs.
+
 ## Adding a config
 
 Copy a config directory, edit `params.tmpl.dat` / `medium.params.dat`, and run
 `scripts/make_tables.sh <new>`. It prints the parameter block JEWEL actually
 read. Check it: JEWEL silently keeps the default for any value it fails to
-parse. For example, a medium with recoils needs `KEEPRECOILS T` (and usually
-`WRITESCATCEN T`) plus a background subtraction downstream.
+parse. `JEWEL_BINARY` in `config.sh` picks `bin/jewel-2.6.0-<JEWEL_BINARY>`.
 
 ## Notes
 

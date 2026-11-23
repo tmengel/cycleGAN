@@ -1,0 +1,10 @@
+universe            = vanilla
+executable          = /sphenix/user/tmengel/cycleGAN/qa/recoil/make_tar.sh
+transfer_executable = False
+arguments           = $(sample)
+output              = /sphenix/tg/tg01/jets/tmengel/JEWEL_pp200_signal/v3_2026-10-03/qa/recoil/logs/tar_$(sample).out
+error               = /sphenix/tg/tg01/jets/tmengel/JEWEL_pp200_signal/v3_2026-10-03/qa/recoil/logs/tar_$(sample).err
+log                 = /tmp/tmengel_recoil_tar.log
+request_memory      = 500MB
+notification        = Never
+queue sample in (medium_recoil, medium_recoil_hijing)

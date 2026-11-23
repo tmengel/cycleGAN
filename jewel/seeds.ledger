@@ -2,3 +2,5 @@
 899200 899201 medium smoke 2026-10-01 nevent=300
 1 100 vacuum pthat16 2026-10-01 nevent=10000 fp=5810719d058c6655cd499c037aa1de1d
 1 100 medium pthat16 2026-10-01 nevent=10000 fp=7de789f54e20de269faec5a5d2bbd6f1
+1 100 medium_recoil pthat16 2026-11-18 nevent=10000 fp=225be1b84215ea9f6a44feaf1f3bf723
+1 10 medium_recoil_scat subcheck 2026-11-23 nevent=10000 fp=0ad6e3f0f9f57f6c6c277f5f24454667
