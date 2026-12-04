@@ -1,0 +1,31 @@
+universe            = vanilla
+executable          = /sphenix/user/tmengel/cycleGAN/qa/recoil/girthcmp/run_girthcmp.sh
+transfer_executable = False
+arguments           = $(sample) $(run) $(first) $(nseg)
+output              = /sphenix/tg/tg01/jets/tmengel/JEWEL_pp200_signal/v3_2026-10-03/qa/recoil/logs/girthcmp_$(sample)_$(first).out
+error               = /sphenix/tg/tg01/jets/tmengel/JEWEL_pp200_signal/v3_2026-10-03/qa/recoil/logs/girthcmp_$(sample)_$(first).err
+log                 = /tmp/tmengel_girthcmp.log
+request_memory      = 1000MB
+notification        = Never
+queue sample, run, first, nseg from (
+vacuum 1000 0 1000
+medium 2000 0 1000
+vacuum 1000 1000 1000
+medium 2000 1000 1000
+vacuum 1000 2000 1000
+medium 2000 2000 1000
+vacuum 1000 3000 1000
+medium 2000 3000 1000
+vacuum 1000 4000 1000
+medium 2000 4000 1000
+vacuum 1000 5000 1000
+medium 2000 5000 1000
+vacuum 1000 6000 1000
+medium 2000 6000 1000
+vacuum 1000 7000 1000
+medium 2000 7000 1000
+vacuum 1000 8000 1000
+medium 2000 8000 1000
+vacuum 1000 9000 1000
+medium 2000 9000 1000
+)

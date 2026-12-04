@@ -38,3 +38,18 @@ written out and no subtraction in JEWEL), so every scheme can be applied to the 
 
 `subcheck.cc`'s event-wide CS reproduces JEWEL's built-in `DOSUBTRACTION` particle for particle.
 `make_slide_figs.C` makes the single-panel figures for `slides/v3_recoil`.
+
+## girthcmp/: is the no-recoil narrowing visible at tower level?
+
+Leading-jet girth of `vacuum` vs `medium` (no recoils) from the v3 trees, weighted, over segments
+0–9999 (~100k events per sample): leading tower jet and leading truth jet, each with pT > 20 GeV and
+|eta| < 0.7. Output goes to the tag's `qa/recoil/girthcmp/`, logs to `qa/recoil/logs/girthcmp_*`.
+
+| step | what |
+|---|---|
+| `girthcmp.job` → `run_girthcmp.sh <sample> <run> <first> <nseg>` → `girthcmp.C` | 10 jobs per sample, 1000 segments each → `chunks/girth_<sample>_<first>.root` |
+| `hadd` | `girth_<sample>.root` = sum of `chunks/girth_<sample>_*.root` |
+| `plot_girthcmp.C("<dir>", "<dir>/girth_tower_vs_truth")` | `girth_tower_vs_truth.png`; prints the weighted means |
+
+No-recoil jets are narrower at both levels: mean girth 0.097 vs 0.111 for truth jets (−12%) and
+0.111 vs 0.119 for tower jets (−7%).
