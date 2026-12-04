@@ -13,7 +13,7 @@ const char *SL[3] = {"vacuum", "no-recoil", "recoil"};
 const int SC[3] = {kAzure + 2, kOrange + 7, kGreen + 3};
 const int SS[3] = {1, 2, 1};
 
-void label(const char *l1, const char *l2 = nullptr, double x = 0.21, double y = 0.86)
+void label(const char *l1, const char *l2 = nullptr, double x = 0.17, double y = 0.89)
 {
   TLatex l;
   l.SetNDC();
@@ -35,16 +35,18 @@ void styleh(TH1 *h, int i)
   h->GetYaxis()->SetTitleSize(0.05);
   h->GetXaxis()->SetLabelSize(0.045);
   h->GetYaxis()->SetLabelSize(0.045);
-  h->GetYaxis()->SetTitleOffset(1.3);
+  h->GetYaxis()->SetTitleOffset(1.05);
 }
 
 // mode: 0 = unit area, 1 = per selected jet/event (profile), 2 = per generated event (yield)
 void fig(TFile *f[3], const char *hname, const char *xt, const char *yt, bool logy, int mode, double norm[3],
          const char *l1, const char *l2, const char *out, bool mean = true, double xlo = 0, double xhi = 0)
 {
-  TCanvas c("c", "", 700, 560);
-  c.SetLeftMargin(0.16);
+  TCanvas c("c", "", 888, 585);
+  c.SetLeftMargin(0.13);
   c.SetBottomMargin(0.14);
+  c.SetRightMargin(0.03);
+  c.SetTopMargin(0.04);
   c.SetLogy(logy);
   TH1 *h[3];
   double mx = 0, mn = 1e30;
@@ -62,11 +64,11 @@ void fig(TFile *f[3], const char *hname, const char *xt, const char *yt, bool lo
     h[i]->SetUniqueID(0);
     h[i]->SetName(Form("%s %.3g", SL[i], m));
   }
-  h[0]->SetMaximum(logy ? mx * std::min(std::pow(mx / mn, 0.9), 3e3) : mx * 1.9);
+  h[0]->SetMaximum(logy ? mx * std::min(std::pow(mx / mn, 0.5), 300.) : mx * 1.45);
   h[0]->SetMinimum(logy ? mn * 0.5 : 0);
   for (int i = 0; i < 3; ++i) h[i]->Draw(i ? "hist same" : "hist");
   label(l1, l2);
-  TLegend lg(0.56, 0.56, 0.9, 0.72);
+  TLegend lg(0.60, 0.70, 0.95, 0.93);
   lg.SetBorderSize(0);
   lg.SetFillStyle(0);
   lg.SetTextSize(0.04);
@@ -159,15 +161,28 @@ void make_slide_figs(const char *data, const char *out)
       if (h && h->Integral() > emax) { emax = h->Integral(); best = e; }
     }
   }
-  for (auto p : {std::make_pair("medium_recoil", "JEWEL recoil"), std::make_pair("medium_recoil_hijing", "JEWEL recoil + HIJING 0-10%")})
+  int bestm = 0;
+  emax = -1;
   {
-    TFile *f = TFile::Open(Form("%s/images/%s/images_%s-0000003000-000100.root", TAG, p.first, p.first));
-    TH2 *h = (TH2 *) f->Get(Form("h_eta_phi_cent0_file100_evt%d", best));
-    if (!h) { printf("missing image in %s\n", p.first); continue; }
-    TCanvas c("c", "", 700, 620);
-    c.SetRightMargin(0.17);
+    TFile *f = TFile::Open(Form("%s/images/medium/images_medium-0000002000-000100.root", TAG));
+    for (int e = 0; e < 10; ++e)
+    {
+      TH2 *h = (TH2 *) f->Get(Form("h_eta_phi_cent0_file100_evt%d", e));
+      if (h && h->Integral() > emax) { emax = h->Integral(); bestm = e; }
+    }
+  }
+  struct E { const char *dir, *title; int run, evt; };
+  for (auto p : {E{"medium", "JEWEL no-recoil", 2000, bestm}, E{"medium_recoil", "JEWEL recoil", 3000, best},
+                 E{"medium_hijing", "JEWEL no-recoil + HIJING", 2000, bestm}, E{"medium_recoil_hijing", "JEWEL recoil + HIJING", 3000, best}})
+  {
+    TFile *f = TFile::Open(Form("%s/images/%s/images_%s-%010d-000100.root", TAG, p.dir, p.dir, p.run));
+    TH2 *h = (TH2 *) f->Get(Form("h_eta_phi_cent0_file100_evt%d", p.evt));
+    if (!h) { printf("missing image in %s\n", p.dir); continue; }
+    TCanvas c("c", "", 700, 980);
+    c.SetRightMargin(0.19);
     c.SetLeftMargin(0.13);
-    c.SetBottomMargin(0.13);
+    c.SetBottomMargin(0.09);
+    c.SetTopMargin(0.07);
     h->SetStats(0);
     h->SetTitle(";#eta;#phi [rad]");
     h->GetZaxis()->SetTitle("E [GeV]");
@@ -178,7 +193,7 @@ void make_slide_figs(const char *data, const char *out)
     l.SetNDC();
     l.SetTextFont(42);
     l.SetTextSize(0.042);
-    l.DrawLatex(0.15, 0.93, Form("%s  (#SigmaE = %.0f GeV)", p.second, h->Integral()));
-    c.SaveAs(Form("%s/evt_%s.png", out, p.first));
+    l.DrawLatex(0.13, 0.95, Form("%s  (#SigmaE = %.0f GeV)", p.title, h->Integral()));
+    c.SaveAs(Form("%s/evt_%s.png", out, p.dir));
   }
 }

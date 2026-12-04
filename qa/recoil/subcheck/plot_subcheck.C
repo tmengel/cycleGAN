@@ -23,8 +23,8 @@ void plot_subcheck(const char *subfile, const char *gendir, const char *outdir)
 
   struct V { const char *n, *label; int color, marker; };
   std::vector<V> vs = {{"none", "recoils, no subtraction", kGray + 1, 24},
-                       {"4mom", "recoils, 4MomSub (per jet, JEWEL reference method)", kGreen + 2, 20},
-                       {"cs10", "recoils, event-wide CS, #DeltaR_{max} = 1.0 (production setting)", kRed + 1, 33},
+                       {"4mom", "recoils, 4MomSub (per jet)", kGreen + 2, 20},
+                       {"cs10", "recoils, event-wide CS, #DeltaR_{max} = 1.0 (as in the sample)", kRed + 1, 33},
                        {"cs10nl", "recoils, CS 1.0, leftovers dropped", kOrange + 7, 27},
                        {"cs05", "recoils, event-wide CS, #DeltaR_{max} = 0.5", kMagenta + 1, 22},
                        {"cs05nl", "recoils, CS 0.5, leftovers dropped", kViolet + 2, 26}};
@@ -37,9 +37,11 @@ void plot_subcheck(const char *subfile, const char *gendir, const char *outdir)
   };
   auto integ = [&](TH1D *h, double &err) { return h->IntegralAndError(h->FindBin(20.01), h->GetNbinsX(), err); };
 
-  TCanvas c("c", "", 900, 650);
-  c.SetLeftMargin(0.12);
-  c.SetBottomMargin(0.12);
+  TCanvas c("c", "", 1080, 800);
+  c.SetLeftMargin(0.11);
+  c.SetBottomMargin(0.11);
+  c.SetRightMargin(0.03);
+  c.SetTopMargin(0.04);
   TH1D *frame = new TH1D("frame", ";leading jet p_{T} [GeV];leading-jet yield / vacuum yield", 20, 20, 60);
   frame->GetYaxis()->SetRangeUser(0, 1.45);
   frame->GetXaxis()->SetTitleSize(0.045);

@@ -24,15 +24,17 @@ void plot_shapecheck(const char *shapefile, const char *gendir, const char *outd
   std::vector<O> os = {{"girth", "leading jet girth", false, false}, {"nconst", "leading jet constituents", false, false},
                        {"mass", "leading jet mass [GeV]", false, false}, {"profile", "#DeltaR to leading jet axis", true, true}};
 
-  TCanvas c("c", "", 1500, 1150);
-  c.Divide(2, 2);
+  TCanvas c("c", "", 1500, 1110);
+  c.Divide(2, 2, 0.002, 0.002);
   printf("%-46s %10s %10s %10s %12s %12s\n", "weighted means (profile: pT fraction)", "girth", "nconst", "mass", "f(dR<0.1)", "f(dR>0.3)");
   std::map<std::string, std::vector<double>> row;
   for (size_t k = 0; k < os.size(); ++k)
   {
     c.cd(k + 1);
-    gPad->SetLeftMargin(0.14);
+    gPad->SetLeftMargin(0.13);
     gPad->SetBottomMargin(0.13);
+    gPad->SetRightMargin(0.03);
+    gPad->SetTopMargin(0.04);
     gPad->SetLogy(os[k].logy);
     TLegend *lg = new TLegend(0.40, 0.60, 0.89, 0.89);
     lg->SetBorderSize(0);
