@@ -22,6 +22,7 @@ jewel/
 │   └── merge_hepmc.sh  concatenate per-job files into one HepMC file
 ├── filter/jetFilter.cc optional anti-kT event filter
 ├── subfix/             patch + build of the JEWEL binary used by medium_recoil
+├── hardproc/           qq/qg/gg hard-process labels for v3 (see "Hard-process labels")
 ├── seeds.ledger        every NJOB (seed) range ever submitted
 └── src/ bin/ pdfsets/  build products
 ```
@@ -181,6 +182,25 @@ are hadronised with it, so the energy the jet loses stays in the event. Everythi
 * Cost is the same as `medium` (~0.15 s/event). A same-seed `medium` and `medium_recoil` job
   share only their first event's hard scattering and then diverge (checked on job 1), so the two
   samples are independent, not matched pairs.
+
+## Hard-process labels (`hardproc/`, 2026-10-27)
+
+The HepMC files carry no hard-process record (beams and final-state hadrons only, process id -1).
+`hardproc/` recovers it for existing productions without regenerating anything:
+
+* `hardproc.patch` adds one `WRITE` per event of PYTHIA's 2→2 (`MSTI(1,15,16,21,22)`,
+  `PARI(17,10)` and the outgoing partons, event-record lines 7 and 8) to `hardproc.dat`. It draws
+  no random numbers, so a rerun with a production seed reproduces that job's HepMC byte for byte.
+  `build.sh` builds patched `vac` and `simple` binaries into `hardproc/build/` (no `simple-subfix`,
+  so `medium_recoil` is not covered).
+* `submit_hardproc.sh` → `run_hardproc.sh` reruns production jobs on condor and keeps
+  `hardproc.dat` only if the regenerated HepMC is identical to the production file. That held for
+  all 100 vacuum and 100 medium v3 jobs. A rerun takes ~12 s (vacuum) or 12–23 min (medium).
+* `make_labels.C` joins the per-job files into one labels tree per sample, aligned with the trees
+  and images through `pass1_jobs.list`; `submit_split.sh` → `run_split.sh` → `split_by_class.C`
+  splits the four v3 samples into qq / qg / gg.
+
+Labels, split samples and their README are in the v3 tag's `labelled/`.
 
 ## Adding a config
 
